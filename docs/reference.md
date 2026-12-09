@@ -35,6 +35,12 @@ The command installs the library, templates and docs: `viz path` prints where th
 PNG or PDF downloads the headless Chromium that renders them, once per Python environment; `viz setup` does it
 ahead of time. To update, run the install again with `--reinstall`.
 
+Where that download can't run (example: a machine that only allows approved binaries), point viz at a browser
+that is already installed: `VIZ_BROWSER_CHANNEL=chrome` (or `msedge`, `chromium`: any channel Playwright knows) or
+`VIZ_BROWSER_PATH=/path/to/chrome`. The path takes priority when both are set. If either is set the Chromium
+download is skipped, and `viz setup` does nothing. An installed browser updates on its own schedule, so text edges
+can differ by a pixel from one version to the next.
+
 To work on viz itself, clone the repo and install the clone in place: `uv tool install --editable .` makes
 the command follow your edits, and a symlink (`ln -s "$PWD/skills/viz" ~/.claude/skills/viz`) does the same
 for the skill. `uv run pytest` runs the tests.
@@ -95,7 +101,7 @@ templates are in [examples/](../examples/README.md).
 | Function | Use it for |
 |---|---|
 | **Bars and dots** | |
-| `hbar(data, ...)` | Rates by condition or model. One series or grouped (`series=[...]`), `notes`, `ci`, a `ref` line, `viz.section("heading")` rows, `runs=` dots. |
+| `hbar(data, ...)` | Rates by condition or model. One series or grouped (`series=[...]`), `notes`, `ci`, a `ref` line, `viz.section("heading")` rows, `runs=` dots. The legend of grouped bars starts where the bars start (at the left edge when it would not fit there). |
 | `bars(data, ...)` | Vertical bars: the baseline next to the intervention per model, value on top, whiskers, a dashed `ref` line. `runs={label: [v, ...]}` draws each run or seed as a dot over its bar. |
 | `dotplot(data, ...)` | Effects with intervals on one axis (a forest plot): a dot per row, `ci`, a `ref` line, `series` offsets, `notes`. |
 | `dumbbell(data, ...)` | Before and after per model, such as judge ratings before and after training. |
