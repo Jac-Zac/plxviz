@@ -1,12 +1,10 @@
-"""Text measurement and wrapping with the same font files Chromium renders with.
-
-Widths come from the vendored variable fonts with the optical-size axis set to the font size, which is what
-Chromium does by default (font-optical-sizing: auto). Measured against headless Chromium they agree within
-about 2%, enough for label columns and line wrapping (wrapping keeps a small safety margin).
-"""
+"""Text measurement and wrapping using installed serif faces and bundled label fonts."""
 from __future__ import annotations
 
 import re
+import shutil
+import subprocess
+import sys
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -17,23 +15,58 @@ from . import theme as th
 
 FONT_DIR = Path(__file__).parent / "fonts"
 FILES = {
-    ("serif", False): "Newsreader.ttf", ("serif", True): "Newsreader-Italic.ttf",
     ("sans", False): "Inter.ttf", ("sans", True): "Inter-Italic.ttf",
     ("mono", False): "JetBrainsMono.ttf", ("mono", True): "JetBrainsMono.ttf",
 }
-AXES = {"Newsreader.ttf": ("wght", "opsz"), "Newsreader-Italic.ttf": ("wght", "opsz"),
-        "Inter.ttf": ("opsz", "wght"), "Inter-Italic.ttf": ("opsz", "wght"), "JetBrainsMono.ttf": ("wght",)}
-OPSZ = {"Newsreader": (6, 72), "Inter": (14, 32)}
-# ascent (fraction of the em) of each family: places a baseline inside a CSS-style line box
-ASCENT = {"serif": 0.735, "sans": 0.969, "mono": 1.02}
-DESCENT = {"serif": 0.265, "sans": 0.241, "mono": 0.30}
+AXES = {"Inter.ttf": ("opsz", "wght"), "Inter-Italic.ttf": ("opsz", "wght"), "JetBrainsMono.ttf": ("wght",)}
+OPSZ = {"Inter": (14, 32)}
 _REF = 200  # measure at a large size, then scale: avoids hinting/rounding noise at small sizes
 _ENGINE = ImageFont.Layout.RAQM if features.check("raqm") else ImageFont.Layout.BASIC
 SAFETY = 0.985  # wrap a little early: Chromium snaps glyph advances to whole pixels
 
 
+@lru_cache(maxsize=4)
+def serif_font(bold: bool, italic: bool) -> ImageFont.FreeTypeFont:
+    """Resolve the CSS serif stack once for each style, including a collection's face index."""
+    candidates = []
+    style_index = int(bold) + 2 * int(italic)
+    if sys.platform == "darwin":
+        candidates.append(("/System/Library/Fonts/Supplemental/Iowan Old Style.ttc", style_index))
+    if fc_match := shutil.which("fc-match"):
+        weight = "bold" if bold else "regular"
+        slant = "italic" if italic else "roman"
+        match = subprocess.run(
+            [fc_match, "-f", "%{file}\n%{index}",
+             f"Iowan Old Style,Iowan Old Style BT,Georgia,Times New Roman,serif:weight={weight}:slant={slant}"],
+            capture_output=True, text=True,
+        )
+        if match.returncode == 0 and match.stdout.count("\n") == 1:
+            path, index = match.stdout.split("\n")
+            if path and index.isdigit():
+                candidates.append((path, int(index)))
+    # Pillow also searches the native font directories, including Windows Fonts.
+    style = ("Regular", "Bold", "Italic", "BoldItalic")[style_index]
+    candidates.extend([
+        ("Iowan Old Style.ttc", style_index),
+        (f"IowanOldStyleBT-{style}.otf", 0),
+        (("Georgia.ttf", "Georgia Bold.ttf", "Georgia Italic.ttf", "Georgia Bold Italic.ttf")[style_index], 0),
+        (("georgia.ttf", "georgiab.ttf", "georgiai.ttf", "georgiaz.ttf")[style_index], 0),
+        (f"LiberationSerif-{style}.ttf", 0),
+        ("DejaVuSerif" + ("", "-Bold", "-Italic", "-BoldItalic")[style_index] + ".ttf", 0),
+    ])
+    for path, index in candidates:
+        try:
+            return ImageFont.truetype(path, _REF, index=index, layout_engine=_ENGINE)
+        except OSError:
+            continue
+    # Minimal containers can still lay out a figure with a font shipped in the wheel.
+    return _font("sans", italic, _REF, 700 if bold else 400)
+
+
 @lru_cache(maxsize=256)
 def _font(family: str, italic: bool, size: float, weight: int) -> ImageFont.FreeTypeFont:
+    if family == "serif":
+        return serif_font(weight >= 600, italic)
     name = FILES[(family, italic)]
     f = ImageFont.truetype(str(FONT_DIR / name), _REF, layout_engine=_ENGINE)
     stem = name.split("-")[0].split(".")[0]
@@ -52,18 +85,25 @@ def width(s: str, size: float, family: str = "sans", weight: int = 400, italic: 
     return f.getlength(s) * size / _REF + letter_spacing * len(s)
 
 
+@lru_cache(maxsize=3)
+def _metrics(family: str) -> tuple[float, float]:
+    if family == "serif":
+        ascent, descent = serif_font(False, False).getmetrics()
+        return ascent / _REF, descent / _REF
+    return (0.969, 0.241) if family == "sans" else (1.02, 0.30)
+
+
 def line_height(size: float, family: str = "sans") -> float:
-    """CSS `line-height: normal` for the family (ascent + descent; the fonts have no line gap)."""
-    family = th.family(family)
-    return size * (ASCENT[family] + DESCENT[family])
+    """Ascent plus descent of the resolved face, in CSS pixels."""
+    return size * sum(_metrics(th.family(family)))
 
 
 def baseline(size: float, family: str = "sans", lh: float | None = None) -> float:
     """Offset from the top of a line box to the baseline, CSS style (half-leading above)."""
-    family = th.family(family)
-    content = size * (ASCENT[family] + DESCENT[family])
+    ascent, descent = _metrics(th.family(family))
+    content = size * (ascent + descent)
     lh = content if lh is None else lh
-    return (lh - content) / 2 + size * ASCENT[family]
+    return (lh - content) / 2 + size * ascent
 
 
 def wrap(s: str, max_width: float, size: float, family: str = "sans", weight: int = 400,

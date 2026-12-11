@@ -4,11 +4,37 @@ from __future__ import annotations
 
 import gc
 import warnings
+from pathlib import Path
 
 import pytest
 
 import viz as vl
 from viz import render
+from viz import text, theme
+
+
+def test_serif_svg_uses_local_face_and_serif_halo_has_outlines():
+    # A serif title can even mention a bundled font's name without embedding that font.
+    fragment = f'<text font-family="{theme.SERIF}">Inter</text>'
+    assert render.font_face_css(fragment) == ""
+    styles = [{"family": theme.SERIF, "weight": "700", "style": "italic", "size": "20px"}]
+    [path] = render.outline_paths([[[0, "A", 0, 0, 0]]], styles, {})
+    assert path.startswith("M") and path.endswith("Z")
+
+
+def test_measuring_serif_with_no_system_fonts(monkeypatch):
+    load = text.ImageFont.truetype
+    monkeypatch.setattr(text.shutil, "which", lambda name: None)
+
+    def bundled_only(path, *args, **kwargs):
+        if Path(path).parent == text.FONT_DIR:
+            return load(path, *args, **kwargs)
+        raise OSError("no system fonts")
+
+    monkeypatch.setattr(text.ImageFont, "truetype", bundled_only)
+    font = text.serif_font.__wrapped__(True, True)
+    assert font.getname()[0] == "Inter"
+    assert font.getlength("Title") > 0
 
 
 @pytest.mark.parametrize("ext", ["svg", "pdf"])

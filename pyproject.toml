@@ -1,7 +1,7 @@
 [project]
 name = "viz"
 version = "0.1.0"
-description = "A data visualization library for AI research (Parallax look: white background, Inter labels and Newsreader serif titles, gray controls and gold, blue, sage, purple and orange conditions) as a one-call chart library: SVG out, PNG/PDF via headless Chromium"
+description = "A data visualization library for AI research (Parallax look: white background, Inter labels and Iowan Old Style serif titles, gray controls and gold, blue, sage, purple and orange conditions) as a one-call chart library: SVG out, PNG/PDF via headless Chromium"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE", "src/viz/fonts/OFL-*.txt"]

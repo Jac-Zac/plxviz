@@ -107,19 +107,18 @@ SCALE_L = (0.975, 0.47)  # lightness at the light end and at the deep end (the d
 SCALE_START = 0.08
 
 # ---- type
-SERIF = "Newsreader, 'Iowan Old Style', Georgia, serif"
+SERIF = "'Iowan Old Style', 'Iowan Old Style BT', Georgia, serif"
 SANS = "Inter, 'Helvetica Neue', Arial, sans-serif"  # Parallax's text face
 MONO = "'JetBrains Mono', Menlo, monospace"
 FAMILIES = {"serif": SERIF, "sans": SANS, "mono": MONO}
-LABEL_FONT = "sans"  # what chart labels, ticks and legends use: "sans" (Inter, as on parallax.ai) or "serif" (Newsreader)
+LABEL_FONT = "sans"  # Labels use Inter by default; editorial headings use the serif stack.
 
 
 def family(f: str) -> str:
     """The font family to draw with: "sans" is the label font, which vl.set_defaults(font=...) picks."""
     return LABEL_FONT if f == "sans" else f
 GOOGLE_FONTS = ("https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400;0,14..32,500;0,14..32,600;"
-                "0,14..32,700;1,14..32,400&family=JetBrains+Mono:wght@400;600&family=Newsreader:ital,opsz,wght@0,6..72,400;"
-                "0,6..72,500;0,6..72,600;1,6..72,400&display=swap")
+                "0,14..32,700;1,14..32,400&family=JetBrains+Mono:wght@400;600&display=swap")
 
 # ---- figure geometry (CSS px; PNGs render at 2x)
 WIDTH = 960           # content width; the figure is WIDTH + 2 * PAD_X wide (1008 px, 2016 px at 2x)
@@ -318,7 +317,7 @@ _DARK = {"BG": "#111411", "CARD": "#171C19", "CARD_LIGHT": "#111411", "EP_CARD":
          "SURFACE": "#202722", "INK": "#EFF1E9", "INK2": "#CBD0C9", "MUTED": "#A9B0AA", "FAINT": "#A9B0AA",
          "GRID": "#272E29", "AXIS": "#3E4740", "RULE": "#343C36"}  # Parallax's dark tokens
 _PALETTE_LIGHT, _TINT_LIGHT, _RAMP_LIGHT = dict(PALETTE), dict(TINT), RAMP
-_PALETTE_DARK = {"gold": "#D7AA3D", "ochre": "#D7AA3D", "gray": "#565F58", "gray-light": "#444B46",
+_PALETTE_DARK = {"gold": "#C69214", "ochre": "#C69214", "gray": "#565F58", "gray-light": "#444B46",
                  "gray-dark": "#6B746D", "beige": "#665E4C", "dark": "#CBD0C9", "mid": "#8A938C"}
 _SCALE_L_LIGHT, _SCALE_L_DARK = SCALE_L, (0.29, 0.78)
 

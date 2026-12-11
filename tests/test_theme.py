@@ -33,6 +33,7 @@ def test_dark_and_back_restores_every_color():
 
 def test_dark_text_and_marks_reach_their_contrast():
     viz.set_defaults(theme="dark")
+    assert th.color("intervention") == th.color("ochre") == "#C69214"
     for ink in ("INK", "INK2", "MUTED", "FAINT"):
         for bg in ("BG", "CARD", "EP_CARD", "CODE_BG"):
             assert access.contrast(getattr(th, ink), getattr(th, bg)) >= 4.5, (ink, bg)

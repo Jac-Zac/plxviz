@@ -53,12 +53,13 @@ and nothing else on the figure competes with it.
 
 The look follows Parallax (parallax.ai): green-black ink and a gold accent on a white figure, with Parallax cream
 for quote cards. Labels, ticks and legends
-are set in Inter, Parallax's text face, and titles in Newsreader, a serif like the site's headings;
-`viz.set_defaults(font="serif")` sets labels, ticks and legends in Newsreader too.
+use Inter. Titles use the installed Iowan Old Style, then Georgia or a system serif.
+`viz.set_defaults(font="serif")` extends the same serif to labels, ticks and legends.
 
 For a dark page, such as slides or a dark-mode doc, `viz.set_defaults(theme="dark")` (or `viz --theme dark ...`)
-draws light text on Parallax's dark green-black, #111411. Gold brightens to the site's dark-mode gold, the other
-intervention colors stay the same, the grays dim, and the ordered ramp runs from dim to bright.
+draws light text on Parallax's dark green-black, #111411. Intervention marks use Parallax gold (#C69214) on dark
+surfaces and chart gold (#A37F1F) on light surfaces. The other intervention colors stay the same, the grays dim,
+and the ordered ramp runs from dim to bright.
 
 ## Colors
 

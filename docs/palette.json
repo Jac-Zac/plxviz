@@ -131,7 +131,7 @@
     }
   },
   "fonts": {
-    "serif": "Newsreader, 'Iowan Old Style', Georgia, serif",
+    "serif": "'Iowan Old Style', 'Iowan Old Style BT', Georgia, serif",
     "sans": "Inter, 'Helvetica Neue', Arial, sans-serif",
     "mono": "'JetBrains Mono', Menlo, monospace"
   },

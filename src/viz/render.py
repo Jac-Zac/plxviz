@@ -20,14 +20,12 @@ from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 from pathlib import Path
 
-from .text import FONT_DIR
+from .text import FONT_DIR, serif_font
 from . import theme as _th
 
 FACES = [  # family, file, style, weight range
     ("Inter", "Inter.ttf", "normal", "100 900"),
     ("Inter", "Inter-Italic.ttf", "italic", "100 900"),
-    ("Newsreader", "Newsreader.ttf", "normal", "200 800"),
-    ("Newsreader", "Newsreader-Italic.ttf", "italic", "200 800"),
     ("JetBrains Mono", "JetBrainsMono.ttf", "normal", "100 800"),
 ]
 
@@ -44,8 +42,7 @@ def _page(svg: str, w: float, h: float) -> str:
 
 
 _SIZE = re.compile(r'<svg[^>]*?width="([\d.]+)"[^>]*?height="([\d.]+)"')
-_FONT_PROBES = ["400 13px Inter", "600 13px Inter", "italic 400 13px Inter", "400 16px Newsreader",
-                "600 22px Newsreader", "italic 400 16px Newsreader", "400 13px 'JetBrains Mono'",
+_FONT_PROBES = ["400 13px Inter", "600 13px Inter", "italic 400 13px Inter", "400 13px 'JetBrains Mono'",
                 "600 13px 'JetBrains Mono'"]
 
 
@@ -248,19 +245,12 @@ def _chars(svg: str) -> str:
 
 
 def font_face_css(svg: str) -> str:
-    """@font-face rules with the used glyphs subset and inlined, so the SVG renders the same anywhere."""
+    """Embed just the used, redistributable faces. The serif stack uses local fonts."""
     text = _chars(svg)
-    used = []
-    if _th.SANS in svg:
-        used.append(FACES[0])
-        if 'font-style="italic"' in svg:
-            used.append(FACES[1])
-    if "Newsreader" in svg:
-        used.append(FACES[2])
-        if 'font-style="italic"' in svg:
-            used.append(FACES[3])
-    if "JetBrains Mono" in svg:
-        used.append(FACES[4])
+    declared = set(re.findall(r'font-family="([^"]+)"', svg))
+    families = {stack.split(",")[0].strip(" '\"") for stack in declared}
+    italic = 'font-style="italic"' in svg
+    used = [face for face in FACES if face[0] in families and (face[2] == "normal" or italic)]
     out = []
     for fam, f, st, wt in used:
         b64 = base64.b64encode(_cut(f, text)).decode()
@@ -427,11 +417,16 @@ def outline_paths(stroked: list[list], styles: list[dict], fonts: dict[int, byte
     for chars in stroked:
         pen = SVGPathPen(None, ntos=lambda v: f"{v:.2f}".rstrip("0").rstrip("."))
         for i, ch, x, y, rot in chars:
-            if i not in fonts:
-                continue
             if i not in loaded:
-                font = TTFont(io.BytesIO(fonts[i]))
-                loaded[i] = (font.getGlyphSet(), font.getBestCmap(), font["head"].unitsPerEm)
+                if i in fonts:
+                    font = TTFont(io.BytesIO(fonts[i]))
+                elif "Iowan Old Style" in styles[i]["family"]:
+                    face = serif_font(float(styles[i]["weight"]) >= 600, styles[i]["style"] != "normal")
+                    font = TTFont(face.path, fontNumber=face.index)
+                else:
+                    continue
+                with font:
+                    loaded[i] = (font.getGlyphSet(), font.getBestCmap(), font["head"].unitsPerEm)
             glyphs, cmap, upm = loaded[i]
             name = cmap.get(ord(ch))
             if name is None:

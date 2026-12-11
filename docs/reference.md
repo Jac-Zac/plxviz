@@ -173,8 +173,7 @@ viz --theme dark ...                any command in the dark theme
 
 ## How it works
 
-Python builds one SVG per figure. Text is measured with the bundled font files: Inter, Newsreader and
-JetBrains Mono, all under the OFL, in `src/viz/fonts`. Labels, wrapping and margins are computed before anything
+Python builds one SVG per figure. Chart headings use an installed Iowan Old Style, with Georgia and the system serif as fallbacks. PNG and PDF exports use the rendering machine’s fonts. SVG and HTML resolve the serif on the reader’s device. Inter and JetBrains Mono are bundled under the OFL for labels and code. Labels, wrapping and margins are computed before anything
 is drawn. One headless Chromium, started on first use and reused, turns the SVG into a PNG in about 0.1 s per
 figure. A PDF takes about half a second more: Chromium writes variable fonts and outlined text as Type 3 fonts, so
 for a PDF viz gives it a static TrueType copy of each font at every weight and size the figure uses, and draws the

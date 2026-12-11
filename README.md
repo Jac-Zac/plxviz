@@ -40,5 +40,5 @@ Click a figure for its code. [All examples](examples/README.md) · [Guide](docs/
 
 ## License
 
-MIT. The bundled fonts, Inter, Newsreader and JetBrains Mono, are under the SIL Open Font License; their license
+MIT. The bundled fonts, Inter and JetBrains Mono, are under the SIL Open Font License; their license
 files are in [`src/viz/fonts`](src/viz/fonts).
