@@ -1,4 +1,4 @@
-"""The palette as data (viz.web): docs/palette.json stays current, and it is the light theme whatever is in effect."""
+"""The palette as data (viz.web): docs/palette.json stays current, and exports default to light."""
 from __future__ import annotations
 
 import json
@@ -22,11 +22,13 @@ def test_the_cli_prints_the_same_data(capsys):
     assert json.loads(capsys.readouterr().out) == web.palette()
 
 
-def test_it_is_the_light_theme_even_while_drawing_dark():
+def test_dark_cli_export_keeps_the_default_export_light(capsys):
     light = web.palette()
     try:
-        vl.set_defaults(theme="dark")
-        assert th.THEME == "dark"
+        assert main(["--theme", "dark", "colors", "--json"]) == 0
+        data = json.loads(capsys.readouterr().out)
+        assert data["theme"] == th.THEME == "dark"
+        assert [data["colors"][k] for k in data["vibrant"]] == [th.color(k) for k in vl.PALETTES["vibrant"]]
         assert web.palette() == light
         assert th.THEME == "dark"  # and the theme in effect is left alone
     finally:

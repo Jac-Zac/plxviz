@@ -100,6 +100,14 @@ matrices in Anthropic's posts and shaded in one tone: `gold` by default, or oran
 `diverging` puts orange below a center and blue above. `viz colors` prints all
 of this, and `viz colors -o colors.png` draws the card below.
 
+For up to five categories, use the vibrant palette. In grouped scatter plots, dots in these colors stay opaque.
+If a panel omits a group, reuse the full color mapping so the other groups keep their colors.
+
+```python
+colors = dict(zip(["A", "B", "C"], viz.PALETTES["vibrant"]))
+viz.scatter({"A": [(1, 2), (2, 1)], "C": [(1, 4), (2, 5)]}, colors=colors, title="C sits above A")
+```
+
 ![The color roles as seen with normal vision, protanopia, deuteranopia and tritanopia](colors.png)
 
 ## Sizes
@@ -133,6 +141,9 @@ viz.bars(data, title="...", titles=False)        # one figure
 
 ## Accessibility
 
+- Solid vibrant marks reach 3:1 contrast against the background and card in both themes. Every pair stays
+  at least 10 ΔE₀₀ apart in normal vision and simulated protanopia, deuteranopia and tritanopia.
+  Use labels or distinct markers so groups also read in grayscale.
 - All text reaches 4.5:1 contrast with what it sits on, including labels on colored fills (viz picks white or
   ink, whichever contrasts more), and no text is smaller than 12 px, except the raised exponent in a
   log-axis tick such as 10²⁰.
@@ -159,7 +170,7 @@ VizCheck: viz check (fig.png): Title has a semicolon, which means two findings; 
 
 They flag a title that runs long, splits on a semicolon, sets up with a colon, asks a question, breaks for a dash,
 ends in punctuation or leans on an intensifier ("dramatically", "far more"); any subtitle other than "Example data"
-or what the error bars are; more than four accent colors;
+or what the error bars are; more than four accent colors unless all are vibrant;
 two colors color-blind readers can't tell apart; and a condition whose color changed from an earlier figure in the
 same run. `fig.check()` returns the list, `viz check spec.json` checks specs without rendering, and
 `viz.set_defaults(checks="error")` turns the warnings into errors (`"off"` skips them). The checks can't tell whether

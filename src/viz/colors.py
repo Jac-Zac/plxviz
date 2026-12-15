@@ -174,7 +174,8 @@ def card():
     shown = {"plum": "purple", "coral": "orange", "gray": "gray" if dark else "light gray"}
     rows = [(role, shown.get(name, name), [th.color(name)]) for role, name in ROLES.items()]
     rows += [("ordered", "navy to light blue" if dark else "light blue to navy", th.ramp(4)),
-             ("everything else", "gray shades", [th.color(c) for c in th.MUTED_SHADES])]
+             ("everything else", "gray shades", [th.color(c) for c in th.MUTED_SHADES]),
+             ("vibrant", "categories", [th.color(c) for c in th.VIBRANT])]
     cols = ["Normal vision", "Protanopia", "Deuteranopia", "Tritanopia"]
     LW, SW, SH, G, HEAD = 330, 120, 34, 10, 30
 
@@ -193,5 +194,5 @@ def card():
                     out.append(S.rect(x0 + k * w, y, w + (0.5 if k < len(hexes) - 1 else 0), SH, fill))
         return Body("".join(out), HEAD + len(rows) * (SH + G) - G)
 
-    return Figure(render, title="The control and first three colors stay distinct for color-blind readers", kind="palette",
+    return Figure(render, title="Chart colors under three color vision simulations", kind="palette",
                   meta={"alt": "Color roles: " + "; ".join(f"{r}: {d}" for r, d, _ in rows) + "."})

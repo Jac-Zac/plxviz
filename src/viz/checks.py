@@ -189,7 +189,7 @@ def _colors(assigned, name: str, record: bool, named: dict[str, str] | None = No
         c = c.upper()
         if label not in ordered and c.startswith("#") and len(c) == 7 and not _neutral(c):
             accents.setdefault(c, label)
-    if len(accents) > MAX_ACCENTS:
+    if len(accents) > MAX_ACCENTS and set(accents) != {th.color(k) for k in th.VIBRANT}:
         out.append(f"{len(accents)} accent colors; keep color for what the figure is about and mute the rest "
                    "(viz.set_roles).")
     # one color must mean one thing: labels that share a color should share a role (several interventions may)

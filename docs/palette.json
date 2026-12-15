@@ -32,6 +32,11 @@
     "orange": "#B8664E",
     "ochre": "#A37F1F",
     "olive": "#507207",
+    "vibrant-coral": "#BC421B",
+    "vibrant-mint": "#007862",
+    "vibrant-indigo": "#3543C1",
+    "vibrant-berry": "#78124F",
+    "vibrant-violet": "#9670E8",
     "gray-light": "#D6DCD6",
     "gray-dark": "#A2ABA4",
     "light-blue": "#AFC4D3",
@@ -71,6 +76,13 @@
     "sage",
     "plum",
     "coral"
+  ],
+  "vibrant": [
+    "vibrant-coral",
+    "vibrant-mint",
+    "vibrant-indigo",
+    "vibrant-berry",
+    "vibrant-violet"
   ],
   "muted": [
     "gray",
@@ -301,6 +313,11 @@
       "sage": "#111411",
       "plum": "#000000",
       "coral": "#000000",
+      "vibrant-coral": "#FFFFFF",
+      "vibrant-mint": "#FFFFFF",
+      "vibrant-indigo": "#FFFFFF",
+      "vibrant-berry": "#FFFFFF",
+      "vibrant-violet": "#111411",
       "gray": "#111411",
       "navy": "#FFFFFF"
     }

@@ -97,7 +97,7 @@ viz.set_roles(control="Closed book", intervention="With search", second="Rerank"
 ```
 
 If the write-up's folder has a `viz-roles.json`, those roles are already in effect (`viz roles` shows them):
-use its label names exactly instead of setting your own. Don't hand-pick `colors=`; role names work as colors
+use its label names exactly instead of setting your own. Use role names for condition colors
 (`legend={"Search": "intervention"}`). One chart can add roles with `roles={...}`, and JSON specs take `"roles"`.
 
 - A chart with one color (one series, or one highlighted bar) takes gold. Every matrix is a `heatmap`, shaded in
@@ -106,8 +106,9 @@ use its label names exactly instead of setting your own. Don't hand-pick `colors
   Purple and blue look alike to some color-blind readers, so with four or more, name lines at their ends (`line`
   does by default) rather than leaning on a legend.
 - Outcomes rather than conditions (right, unsure, wrong; fixed the bug, gave up, special-cased the test) are blue,
-  beige and orange for good, neutral and bad: `colors=["blue", "beige", "coral"]`. This is the one place to pass
-  `colors=`.
+  beige and orange for good, neutral and bad: `colors=["blue", "beige", "coral"]`.
+- For up to five categories such as clusters, use `colors=viz.PALETTES["vibrant"]`. Label each group and keep its
+  color fixed across panels.
 
 ## Order
 

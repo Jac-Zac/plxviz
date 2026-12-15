@@ -46,7 +46,7 @@ def main(argv: list[str] | None = None) -> int:
     co = sub.add_parser("colors", help="print the color roles and palettes; -o renders the palette card")
     co.add_argument("-o", "--out", help="save the palette card (.png .pdf .svg .html)")
     co.add_argument("--json", action="store_true",
-                    help="print the light palette, color scales and text sizes as JSON (as in docs/palette.json)")
+                    help="print the selected palette, color scales and text sizes as JSON")
     c = sub.add_parser("check", help="list the house rules a JSON spec (or list of specs) breaks")
     c.add_argument("spec", help="path to a .json spec, or - for stdin")
     sub.add_parser("roles", help="print the color roles in effect here (viz-roles.json) and where they came from")
@@ -72,22 +72,23 @@ def main(argv: list[str] | None = None) -> int:
             print(a.examples)
     elif a.cmd == "colors":
         from .colors import ROLES, card
-        from .theme import MUTED_SHADES, OUTCOMES, PALETTE, RAMP, SCALES, SERIES
+        from .theme import MUTED_SHADES, OUTCOMES, PALETTE, RAMP, SCALES, SERIES, VIBRANT
         if a.out:
             print(card().save(a.out))
             return 0
         if a.json:
             import json
             from .web import palette
-            print(json.dumps(palette(), indent=2))
+            print(json.dumps(palette(a.theme or "light"), indent=2))
             return 0
         print("Roles (viz.set_roles or viz-roles.json):")
         for role, name in ROLES.items():
             print(f"  {role:16} {name:6} {PALETTE[name]}")
-        print(f"  {'ordered':16} {' to '.join(RAMP)}, light to dark")
+        print(f"  {'ordered':16} {' to '.join(RAMP)}")
         print(f"  {'everything else':16} {', '.join(MUTED_SHADES)} (muted series in turn)")
-        print("Outcomes: " + ", ".join(f"{k} {v}" for k, v in OUTCOMES.items()) + "; coral is never a condition")
+        print("Outcomes: " + ", ".join(f"{k} {v}" for k, v in OUTCOMES.items()))
         print("Series order without roles: " + ", ".join(SERIES) + "; any further series are muted")
+        print("Vibrant categories: " + ", ".join(VIBRANT))
         print("Heatmap scales: " + ", ".join(SCALES) + ", diverging (coral below the center, blue above)")
         print("Named colors:")
         for k, v in PALETTE.items():

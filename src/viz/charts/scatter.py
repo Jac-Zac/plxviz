@@ -77,13 +77,15 @@ def scatter(points, *, labels=None, label_offsets=None, color="intervention", co
     "upper-right", "lower-left" or "lower-right". Draws the Pareto frontier, a line through the points no other point
     beats on both axes, under the points, and bolds those points' labels.
     Groups of points, such as clusters in an embedding: {group: [(x, y), ...]}. Each group takes its role's color
-    (viz.set_roles) or the default order, as small translucent dots with a legend; colors= then maps groups.
+    (viz.set_roles) or the default order. Pass colors= to map groups by name.
+    Dots in viz.PALETTES["vibrant"] are opaque. Other groups use translucent dots.
     """
     check_frontier(frontier)
     groups = _groups(points)
     if groups is not None:
         names = list(groups)
         group_cols = dict(zip(names, series_colors(len(names), colors, names)))
+        vibrant = {th.color(c) for c in th.VIBRANT}
         pts = [(nm, float(x), float(y)) for nm in names for x, y in groups[nm]]
         show: set = set()
         size = 3.2 if size is None else size
@@ -163,7 +165,8 @@ def scatter(points, *, labels=None, label_offsets=None, color="intervention", co
             out.append(S.path(d, "none", th.INK2, 1.5, extra='stroke-linejoin="round" stroke-linecap="round"'))
         for lab, x, y in pts:
             if group_cols is not None:
-                out.append(S.circle(X(x), Y(y), size, group_cols[lab], extra='fill-opacity="0.72"'))
+                fill = group_cols[lab]
+                out.append(S.circle(X(x), Y(y), size, fill, extra='' if fill.upper() in vibrant else 'fill-opacity="0.72"'))
                 continue
             fill = th.color((colors or {}).get(lab, color)) if isinstance(colors, Mapping) else th.color(color)
             out.append(S.circle(X(x), Y(y), size, fill, th.BG, 2))

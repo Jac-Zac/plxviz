@@ -51,6 +51,11 @@ PALETTE: dict[str, str] = {
     "orange": "#B8664E",
     "ochre": "#A37F1F",  # the old name for gold
     "olive": "#507207",
+    "vibrant-coral": "#BC421B",
+    "vibrant-mint": "#007862",
+    "vibrant-indigo": "#3543C1",
+    "vibrant-berry": "#78124F",
+    "vibrant-violet": "#9670E8",
     "gray-light": "#D6DCD6",
     "gray-dark": "#A2ABA4",
     "light-blue": "#AFC4D3",
@@ -79,6 +84,7 @@ TINT: dict[str, str] = {
 # Default order when several series need colors and no roles were given: the intervention colors in order. Series
 # past the fifth are muted: mute what isn't the point.
 SERIES = ["gold", "blue", "sage", "plum", "coral"]
+VIBRANT = ["vibrant-coral", "vibrant-mint", "vibrant-indigo", "vibrant-berry", "vibrant-violet"]
 MUTED_SHADES = ["gray", "gray-light", "gray-dark"]  # muted series in turn, so a legend can tell them apart
 
 # Ordered conditions (doses, sizes, steps): light to dark in the accent's hue.
@@ -318,7 +324,9 @@ _DARK = {"BG": "#111411", "CARD": "#171C19", "CARD_LIGHT": "#111411", "EP_CARD":
          "GRID": "#272E29", "AXIS": "#3E4740", "RULE": "#343C36"}  # Parallax's dark tokens
 _PALETTE_LIGHT, _TINT_LIGHT, _RAMP_LIGHT = dict(PALETTE), dict(TINT), RAMP
 _PALETTE_DARK = {"gold": "#C69214", "ochre": "#C69214", "gray": "#565F58", "gray-light": "#444B46",
-                 "gray-dark": "#6B746D", "beige": "#665E4C", "dark": "#CBD0C9", "mid": "#8A938C"}
+                 "gray-dark": "#6B746D", "beige": "#665E4C", "dark": "#CBD0C9", "mid": "#8A938C",
+                 "vibrant-coral": "#FF916C", "vibrant-mint": "#42E2C3", "vibrant-indigo": "#8D9DFF",
+                 "vibrant-berry": "#FF4986", "vibrant-violet": "#ECC4FA"}
 _SCALE_L_LIGHT, _SCALE_L_DARK = SCALE_L, (0.29, 0.78)
 
 

@@ -1,6 +1,7 @@
 """The dark theme: every color switches and switches back, text keeps its contrast, and no color hides elsewhere."""
 from __future__ import annotations
 
+import itertools
 import re
 from pathlib import Path
 
@@ -41,6 +42,35 @@ def test_dark_text_and_marks_reach_their_contrast():
         assert access.contrast(th.color(name), th.BG) >= 3, name
     for name in ("deep-blue", "clay"):  # the code card's parameter and string colors
         assert access.contrast(th.readable(name, th.CARD_LIGHT), th.CARD_LIGHT) >= 4.5
+
+
+@pytest.mark.parametrize("theme", ["light", "dark"])
+def test_vibrant_categories_on_their_surfaces(theme):
+    viz.set_defaults(theme=theme)
+    colors = [th.color(c) for c in viz.PALETTES["vibrant"]]
+    for c in colors:
+        for bg in (th.BG, th.CARD):
+            assert access.contrast(c, bg) >= 3
+        assert access.contrast(th.text_on(c), c) >= 4.5
+    for a, b in itertools.combinations(colors, 2):
+        assert access.worst_delta_e(a, b)[0] >= 10, (a, b)
+
+
+@pytest.mark.parametrize("theme", ["light", "dark"])
+def test_vibrant_scatter_dots_keep_their_colors_and_opacity(theme):
+    viz.set_defaults(theme=theme)
+    colors = [th.color(c) for c in viz.PALETTES["vibrant"]]
+    groups = {name: [(i, i)] for i, name in enumerate("ABCDE")}
+    fig = viz.scatter(groups, colors=viz.PALETTES["vibrant"], title="Five groups")
+    dots = re.findall(r"<circle [^>]+>", fig.body(960).svg)
+    assert len(dots) == len(colors)
+    for dot, color in zip(dots, colors):
+        assert f'fill="{color}"' in dot and "opacity" not in dot
+    assert not any("accent colors" in issue for issue in fig.check())
+
+    mixed = viz.scatter({"A": [(1, 2)], "B": [(2, 1)]}, colors=[colors[-1].lower(), "gold"])
+    vibrant, gold = re.findall(r"<circle [^>]+>", mixed.body(960).svg)
+    assert "opacity" not in vibrant and 'fill-opacity="0.72"' in gold
 
 
 def test_every_color_lives_in_the_theme():
